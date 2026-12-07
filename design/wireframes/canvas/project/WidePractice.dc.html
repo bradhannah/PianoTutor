@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Practice on a wide screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..900&amp;family=Inter:wght@400;500;600;700&amp;family=Noto+Music&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#141B4D;text-decoration:none}
+button{font-family:inherit}
+a,button{transition:filter .12s}a:hover,button:hover{filter:brightness(.95)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</helmet>
+<div onKeyDown="{{ onKey }}" style="min-height: 100vh; box-sizing: border-box; background: #141B4D; color: #FFFFFF; font-family: Inter, system-ui, sans-serif; padding: 24px 4% 32px">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+<div style="display: flex; align-items: center; gap: 12px">
+<a href="WideHome.dc.html" aria-label="Back to lessons" style="width: 44px; height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 12px; padding: 0; color: #FFFFFF; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.6)"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; flex-shrink: 0"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<div>
+<div style="font-size: 12px; color: #C3C9F5">{{ headSmall }}</div>
+<h1 style="margin: 0; font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; font-size: 26px; font-weight: 800; line-height: 1.1; color: {{ headColor }}; transition: color 200ms">{{ headBig }}</h1>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<div style="box-sizing: border-box; border-radius: 12px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); min-width: 96px; padding: 5px 12px"><div style="font-size: 12px; color: #C3C9F5">Per minute</div><div style="font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; font-size: 22px; font-weight: 800; line-height: 1.1; font-variation-settings: 'opsz' 6; line-height: 1.2; color: #FFD043; font-variant-numeric: tabular-nums; white-space: nowrap">{{ npm }}</div></div>
+<div style="box-sizing: border-box; border-radius: 12px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); min-width: 96px; padding: 5px 12px"><div style="font-size: 12px; color: #C3C9F5">Right</div><div style="font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; font-size: 22px; font-weight: 800; line-height: 1.1; font-variation-settings: 'opsz' 6; line-height: 1.2; color: #FFD043; font-variant-numeric: tabular-nums; white-space: nowrap">{{ acc }}</div></div>
+<div style="box-sizing: border-box; border-radius: 12px; background: {{ runBg }}; border: 1px solid {{ runEdge }}; min-width: 96px; padding: 5px 12px; transition: background-color 160ms"><div style="font-size: 12px; color: {{ runLabel }}">In a row</div><div style="font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; font-size: 22px; font-weight: 800; line-height: 1.1; font-variation-settings: 'opsz' 6; line-height: 1.2; color: {{ runFg }}; font-variant-numeric: tabular-nums; white-space: nowrap">{{ streak }}</div></div>
+<div style="box-sizing: border-box; border-radius: 12px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); min-width: 96px; padding: 5px 12px"><div style="font-size: 12px; color: #C3C9F5">Notes</div><div style="font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; font-size: 22px; font-weight: 800; line-height: 1.1; font-variation-settings: 'opsz' 6; line-height: 1.2; color: #FFD043; font-variant-numeric: tabular-nums; white-space: nowrap">{{ progress }}</div></div>
+<button aria-label="{{ soundLabel }}" onClick="{{ toggleSound }}" style="width: 44px; height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 12px; padding: 0; color: #FFFFFF; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.6); cursor: pointer">
+<sc-if value="{{ soundOn }}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; flex-shrink: 0"><path d="M4 10v4h3l5 4V6l-5 4H4z"></path><path d="M16 9a4 4 0 0 1 0 6"></path><path d="M18.5 6.5a8 8 0 0 1 0 11"></path></svg></sc-if>
+<sc-if value="{{ soundOff }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; flex-shrink: 0"><path d="M4 10v4h3l5 4V6l-5 4H4z"></path><path d="M16 9.5l5 5M21 9.5l-5 5"></path></svg></sc-if>
+</button>
+</div>
+</div>
+<div ref="{{ setBox }}" style="position: relative; height: 364px; background: #FFFFFF; border-radius: 16px; overflow: hidden">
+<sc-if value="{{ running }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: {{ cursorLeft }}; top: 30px; width: 48px; height: 318px; box-sizing: border-box; border-radius: 10px; background: #FFEFB5; border: 2px solid #FFD043; transition: left 140ms ease-out"></div>
+</sc-if>
+<svg width="100%" height="364" role="img" aria-label="Grand staff with a treble clef and a bass clef" style="position: absolute; left: 0; top: 0; width: calc(100% - 16px); height: 364px; display: block; overflow: hidden"><rect x="44" y="59.12" width="100%" height="1.76" fill="#17171C"></rect><rect x="44" y="75.12" width="100%" height="1.76" fill="#17171C"></rect><rect x="44" y="91.12" width="100%" height="1.76" fill="#17171C"></rect><rect x="44" y="107.12" width="100%" height="1.76" fill="#17171C"></rect><rect x="44" y="123.12" width="100%" height="1.76" fill="#17171C"></rect><rect x="44" y="219.12" width="100%" height="1.76" fill="#17171C"></rect><rect x="44" y="235.12" width="100%" height="1.76" fill="#17171C"></rect><rect x="44" y="251.12" width="100%" height="1.76" fill="#17171C"></rect><rect x="44" y="267.12" width="100%" height="1.76" fill="#17171C"></rect><rect x="44" y="283.12" width="100%" height="1.76" fill="#17171C"></rect><rect x="43.2" y="59.12" width="1.6" height="225.76" fill="#17171C"></rect><text transform="translate(10.81 284.88) scale(0.6 1)" style="font-family: 'Noto Music'; font-size: 225.76px; fill: #17171C">&#x1D114;</text><text x="51.92" y="124.8" style="font-family: 'Noto Music'; font-size: 65.56px; fill: #17171C">&#x1D11E;</text><text x="51.92" y="278.25" style="font-family: 'Noto Music'; font-size: 65.56px; fill: #17171C">&#x1D122;</text></svg>
+<sc-if value="{{ firstLine }}" hint-placeholder-val="{{ true }}">
+<svg width="144" height="364" role="img" aria-label="Time signature: four beats in a bar" style="position: absolute; left: 0; top: 0; display: block"><text x="121" y="91.68" style="font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; font-size: 41.81px; font-weight: 900; font-variation-settings: 'opsz' 6; fill: #17171C; text-anchor: middle">4</text><text x="121" y="123.68" style="font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; font-size: 41.81px; font-weight: 900; font-variation-settings: 'opsz' 6; fill: #17171C; text-anchor: middle">4</text><text x="121" y="251.68" style="font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; font-size: 41.81px; font-weight: 900; font-variation-settings: 'opsz' 6; fill: #17171C; text-anchor: middle">4</text><text x="121" y="283.68" style="font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; font-size: 41.81px; font-weight: 900; font-variation-settings: 'opsz' 6; fill: #17171C; text-anchor: middle">4</text></svg>
+</sc-if>
+<sc-for list="{{ bars }}" as="b" hint-placeholder-count="2">
+<div style="position: absolute; left: {{ b.left }}; top: 59.12px; width: 0; height: 0">
+<sc-if value="{{ b.plain }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: -1.6px; top: 0; width: 1.6px; height: 225.76px; background: #17171C"></div>
+</sc-if>
+<sc-if value="{{ b.fin }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: -12.16px; top: 0; width: 1.6px; height: 225.76px; background: #17171C"></div>
+<div style="position: absolute; left: -5.76px; top: 0; width: 5.76px; height: 225.76px; background: #17171C"></div>
+</sc-if>
+</div>
+</sc-for>
+<sc-for list="{{ notes }}" as="n" hint-placeholder-count="12">
+<div style="position: absolute; left: {{ n.x }}; top: 0; width: 0; height: 0">
+<sc-if value="{{ n.ledger }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: {{ n.ledgerLeft }}px; top: {{ n.ledgerTop }}px; width: {{ n.ledgerW }}px; height: 2.29px; background: #17171C"></div>
+</sc-if>
+<div style="position: absolute; left: {{ n.stemLeft }}px; top: {{ n.stemTop }}px; width: 1.92px; height: {{ n.stemH }}px; background: {{ n.color }}; transition: background-color 120ms"></div>
+<div style="position: absolute; left: {{ n.headLeft }}px; top: {{ n.headTop }}px; width: {{ n.headW }}px; height: 15.04px; box-sizing: border-box; border-radius: 50%; transform: {{ n.headRot }}; background: {{ n.headBg }}; border-style: solid; border-color: {{ n.color }}; border-width: {{ n.headBw }}; transition: background-color 120ms, border-color 120ms"></div>
+<div style="position: absolute; left: -17px; top: 314px; width: 34px; height: 28px; box-sizing: border-box; line-height: 25px; text-align: center; font-size: 19px; font-weight: 700; border-radius: 6px; border: {{ n.box }}; background: {{ n.boxBg }}; color: {{ n.color }}">{{ n.shown }}</div>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px 32px">
+<div style="flex: 1 1 320px; min-width: 0; max-width: 480px; min-height: 184px; display: flex; flex-direction: column; gap: 10px">
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700">Type the notes</span><input type="text" readonly="readonly" placeholder="Click here, then type A to G" style="height: 48px; box-sizing: border-box; padding: 0 14px; font-family: inherit; font-size: 15px; color: #141B4D; background: #FFFFFF; border: 2px solid #FFD043; border-radius: 12px"></label>
+<div aria-live="polite" style="min-height: 22px; font-size: 15px; line-height: 1.45; color: #E3E7FF">{{ msg }}</div>
+<sc-if value="{{ over }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-if value="{{ canHear }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ hear }}" style="height: 44px; box-sizing: border-box; border-radius: 12px; font-size: 14px; font-weight: 700; min-width: 112px; padding: 0 16px; background: transparent; color: #FFFFFF; border: 1.5px solid rgba(255, 255, 255, 0.65); cursor: pointer">{{ hearLabel }}</button>
+</sc-if>
+<a href="WideHome.dc.html" style="height: 44px; box-sizing: border-box; border-radius: 12px; font-size: 14px; font-weight: 700; padding: 0 16px; display: flex; align-items: center; background: #FFD043; color: #141B4D">Lessons and progress</a>
+<button onClick="{{ restart }}" style="height: 44px; box-sizing: border-box; border-radius: 12px; font-size: 14px; font-weight: 700; padding: 0 16px; background: transparent; color: #FFFFFF; border: 1.5px solid rgba(255, 255, 255, 0.65); cursor: pointer">Go again</button>
+</div>
+</sc-if>
+</div>
+<div style="flex: 1 1 420px; min-width: 0; max-width: 560px; position: relative; height: 152px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{ keys }}" as="k" hint-placeholder-count="7">
+<button onClick="{{ k.press }}" aria-label="{{ k.aria }}" style="display: flex; align-items: flex-end; justify-content: center; padding: 0 0 10px; font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; font-size: 22px; font-weight: 800; line-height: 1.1; color: #141B4D; background: {{ k.bg }}; border: 0; border-radius: 0 0 10px 10px; cursor: pointer; transition: background-color 120ms">{{ k.letter }}</button>
+</sc-for>
+<div style="position: absolute; left: calc((100% + 4px) * 1 / 7 - 2px - 4.5%); top: 0; width: 9%; height: 88px; background: #090C26; border-radius: 0 0 5px 5px; pointer-events: none"></div><div style="position: absolute; left: calc((100% + 4px) * 2 / 7 - 2px - 4.5%); top: 0; width: 9%; height: 88px; background: #090C26; border-radius: 0 0 5px 5px; pointer-events: none"></div><div style="position: absolute; left: calc((100% + 4px) * 4 / 7 - 2px - 4.5%); top: 0; width: 9%; height: 88px; background: #090C26; border-radius: 0 0 5px 5px; pointer-events: none"></div><div style="position: absolute; left: calc((100% + 4px) * 5 / 7 - 2px - 4.5%); top: 0; width: 9%; height: 88px; background: #090C26; border-radius: 0 0 5px 5px; pointer-events: none"></div><div style="position: absolute; left: calc((100% + 4px) * 6 / 7 - 2px - 4.5%); top: 0; width: 9%; height: 88px; background: #090C26; border-radius: 0 0 5px 5px; pointer-events: none"></div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tune":{"editor":"enum","options":["Tune 1 (played before)","Tune 2 (new)","Tune 3 (new)","Tune 4 (new)","Lesson 3 tune","Warm-up drill","Trouble notes drill"],"default":"Tune 2 (new)"},"$preview":{"width":1280,"height":691}}'>
+class Component extends DCLogic {
+tunes() {
+if (!this.T) {
+const P1 = '0 0 0 1 0 0 -3h -2 -3 -2 -1 0h 0h', P3 = '4 3 2 1 2 1 0h -2 -3 -2 -1 0h 0h', P4 = '-3 -3 -2 -1 0 0 1h 4 3 2 1 0h 3h 0w';
+const A = '0 0 0 1 2h 1h 0 2 1 1 0w', B = '1 1 1 1 -2h -2h 1 0 -1 -2 -3w';
+this.T = [
+{ title: 'Twinkle, Twinkle, Little Star', by: 'French melody, 1761', small: 'Lesson 4 · tune 1 of 4', hidden: false, beat: 400, src: '-3 -3 1 1 2 2 1h 0 0 -1 -1 -2 -2 -3h 1 1 0 0 -1 -1 -2h 1 1 0 0 -1 -1 -2h -3 -3 1 1 2 2 1h 0 0 -1 -1 -2 -2 -3h' },
+{ title: 'Yankee Doodle', by: 'traditional, 18th century', small: 'Lesson 4 · tune 2 of 4', hidden: true, beat: 300, src: '0 0 1 2 0 2 1 -3 0 0 1 2 0h -1h 0 0 1 2 3 2 1 0 -1 -3 -2 -1 0h 0h' },
+{ title: 'Good King Wenceslas', by: 'carol melody, 13th century', small: 'Lesson 4 · tune 3 of 4', hidden: true, beat: 380, src: [P1, P1, P3, P4].join(' ') },
+{ title: 'Au clair de la lune', by: 'French folk song, 18th century', small: 'Lesson 4 · tune 4 of 4', hidden: true, beat: 400, src: [A, A, B, A].join(' ') },
+{ title: 'Mary Had a Little Lamb', by: 'Lowell Mason, 1830s', small: 'Lesson 3 · tune 1 of 2', hidden: false, beat: 400, src: '2 1 0 1 2 2 2h 1 1 1h 2 4 4h 2 1 0 1 2 2 2 2 1 1 2 1 0w' },
+{ title: 'Warm-up drill', by: '', small: 'Lesson 4 · warm-up', hidden: false, beat: 400, drill: [3, -3, 3, -3, 2, 4, -2, -4, 1, -1, 0] },
+{ title: 'Trouble notes drill', by: '', small: 'Bars from tunes you have played', hidden: false, beat: 400, frag: true, src: '-2 -3 -2 -1 3 2 1 0 -1 -3 -2 -1 4 3 2 1 -3 -3 -2 -1 0 2 1 -3 -2 -2 -3h 0h 3h' },
+];
+}
+return this.T;
+}
+pick() {
+const i = ["Tune 1 (played before)","Tune 2 (new)","Tune 3 (new)","Tune 4 (new)","Lesson 3 tune","Warm-up drill","Trouble notes drill"].indexOf(String(this.props.tune));
+return i >= 0 ? i : 1;
+}
+letter(d) { return 'CDEFGAB'.charAt(((d % 7) + 7) % 7); }
+midi(d) { return 60 + 12 * Math.floor(d / 7) + [0, 2, 4, 5, 7, 9, 11][((d % 7) + 7) % 7]; }
+place(n) {
+if (n.d === 0) return 'middle C';
+const a = Math.abs(n.d), up = n.d > 0, who = (up ? 'treble ' : 'bass ') + this.letter(n.d);
+if (a === 1) return who + (up ? ', just below the staff' : ', just above the staff');
+if (a % 2 === 0) return who + ', line ' + (up ? a / 2 : 6 - a / 2);
+return who + ', space ' + (up ? (a - 1) / 2 : 5 - (a - 1) / 2);
+}
+build(i) {
+const t = this.tunes()[i], out = [];
+if (t.drill) {
+let prev = null;
+for (let k = 0; k < 12; k++) {
+let d;
+do { d = t.drill[Math.floor(Math.random() * t.drill.length)]; } while (d === prev);
+prev = d;
+out.push({ d: d, len: 1, bass: d < 0 || (d === 0 && Math.random() < 0.5), end: k % 4 === 3, fin: k === 11, res: '' });
+}
+return out;
+}
+let beats = 0;
+t.src.split(' ').forEach((tok) => {
+const tag = tok.charAt(tok.length - 1), len = tag === 'h' ? 2 : tag === 'w' ? 4 : 1;
+beats += len;
+out.push({ d: parseInt(tok, 10), len: len, bass: false, end: beats % 4 === 0, fin: false, res: '' });
+});
+out[out.length - 1].fin = true;
+out.forEach((n, k) => {
+if (n.d !== 0) { n.bass = n.d < 0; return; }
+let j = k - 1;
+while (j >= 0 && out[j].d === 0) j -= 1;
+if (j < 0) { j = k + 1; while (j < out.length && out[j].d === 0) j += 1; }
+n.bass = j >= 0 && j < out.length ? out[j].d < 0 : false;
+});
+return out;
+}
+takeLine(g) {
+const a = g.notes, cap = this.cap(), line = [];
+let i = g.pos;
+while (i < a.length) {
+let j = i;
+while (j < a.length - 1 && !a[j].end) j += 1;
+if (line.length && line.length + (j - i + 1) > cap) break;
+for (let k = i; k <= j; k++) line.push(a[k]);
+i = j + 1;
+}
+g.n = cap;
+return line;
+}
+game() {
+const i = this.pick();
+if (!this.g || this.g.i !== i) {
+clearTimeout(this.tp);
+const t = this.tunes()[i];
+const g = { i: i, t: t, notes: this.build(i), pos: 0, idx: 0, done: 0, right: 0, t0: 0, tLast: 0, over: false, wait: false, playing: false, play: -1, flashKey: '', flashOk: false, n: 0, keep: 0, streak: 0, best: 0, slipLine: false, msg: 'Type the letter of the highlighted note, or tap a key.' + (t.hidden ? ' The name appears when you finish.' : '') };
+g.line = this.takeLine(g);
+this.g = g;
+}
+return this.g;
+}
+endMsg(g) {
+const mins = (g.tLast - g.t0) / 60000, total = g.notes.length;
+const score = g.right + ' of ' + total + ' right' + (mins > 0 ? ', ' + Math.round((total - 1) / mins) + ' a minute.' : '.');
+return g.t.drill || g.t.frag ? 'Drill complete: ' + score : 'That was ' + g.t.title + ' (' + g.t.by + '). ' + score;
+}
+press(k) {
+const g = this.game();
+if (g.over || g.wait) return;
+g.staged = '';
+const now = Date.now(), n = g.line[g.idx], ok = this.letter(n.d) === k;
+if (g.done === 0) g.t0 = now;
+g.tLast = now;
+g.done += 1;
+if (ok) { g.right += 1; g.streak += 1; if (g.streak > g.best) g.best = g.streak; }
+else { g.streak = 0; g.slipLine = true; }
+n.res = ok ? 'ok' : 'bad';
+g.flashKey = k;
+g.flashOk = ok;
+if (ok) { g.keep -= 1; if (g.keep <= 0) g.msg = ''; }
+else { g.msg = 'That one was ' + this.place(n) + '.' + this.why(n, k); g.keep = 4; }
+if (!this.muted) {
+if (ok) this.tone(this.midi(n.d));
+else this.thud();
+}
+g.idx += 1;
+clearTimeout(this.tf);
+this.tf = setTimeout(() => { if (this.g === g) { g.flashKey = ''; this.forceUpdate(); } }, 170);
+if (g.idx >= g.line.length) {
+if (g.pos + g.line.length >= g.notes.length) {
+g.over = true;
+g.msg = this.endMsg(g);
+} else {
+if (!g.slipLine && g.line.length >= 4) { g.msg = 'Clean line.'; g.keep = 2; }
+g.slipLine = false;
+g.wait = true;
+this.tl = setTimeout(() => {
+if (this.g !== g) return;
+g.wait = false;
+g.pos += g.line.length;
+g.line = this.takeLine(g);
+g.idx = 0;
+this.forceUpdate();
+}, 400);
+}
+}
+this.forceUpdate();
+}
+why(n, k) {
+if (n.d !== 0 && k === this.letter(n.bass ? n.d - 2 : n.d + 2)) return ' On the ' + (n.bass ? 'treble' : 'bass') + ' staff that position is ' + k + '.';
+if (k === this.letter(n.d + 1) || k === this.letter(n.d - 1)) return ' You were one step off.';
+return '';
+}
+stage(g, kind) {
+const a = g.notes, now = Date.now(), miss = kind === 'miss', stop = miss ? 24 : a.length, slip = miss ? 23 : 7;
+for (let k = 0; k < stop; k++) a[k].res = k === slip ? 'bad' : 'ok';
+g.done = stop;
+g.right = stop - 1;
+g.tLast = now;
+g.t0 = now - (stop - 1) * 1364;
+g.staged = kind;
+g.pos = 0;
+for (;;) {
+g.line = this.takeLine(g);
+if (g.pos + g.line.length >= stop) break;
+g.pos += g.line.length;
+}
+g.best = miss ? 23 : 20;
+if (miss) {
+g.idx = stop - g.pos;
+g.flashKey = 'E';
+g.flashOk = false;
+g.msg = 'That one was ' + this.place(a[slip]) + '.' + this.why(a[slip], 'E');
+g.keep = 4;
+} else {
+g.idx = g.line.length;
+g.streak = 20;
+g.over = true;
+g.msg = this.endMsg(g);
+}
+}
+hear() {
+const g = this.g;
+if (!g || !g.over) return;
+g.staged = '';
+if (g.playing) { this.stopPlay(); this.forceUpdate(); return; }
+g.playing = true;
+this.step(g, 0);
+}
+step(g, k) {
+if (this.g !== g || !g.playing) return;
+if (k >= g.notes.length) { g.playing = false; g.play = -1; this.forceUpdate(); return; }
+if (k < g.pos || k >= g.pos + g.line.length) { g.pos = k; g.line = this.takeLine(g); }
+const n = g.notes[k];
+g.play = k;
+this.tone(this.midi(n.d), (n.len * g.t.beat) / 1000);
+this.forceUpdate();
+this.tp = setTimeout(() => this.step(g, k + 1), n.len * g.t.beat);
+}
+stopPlay() {
+clearTimeout(this.tp);
+if (this.g) { this.g.playing = false; this.g.play = -1; }
+}
+restart() {
+this.stopPlay();
+clearTimeout(this.tl);
+this.g = null;
+this.forceUpdate();
+}
+
+cap() { return this.fit(); }
+fit() {
+const w = this.boxW || 0;
+if (!w) return 12;
+return Math.max(4, Math.min(12, Math.floor((w - 160) / 64)));
+}
+setBox(el) {
+if (el === this.box) return;
+this.box = el || null;
+if (this.ro) { this.ro.disconnect(); this.ro = null; }
+if (!el || typeof el.clientWidth !== 'number') return;
+if (typeof ResizeObserver !== 'undefined') {
+this.ro = new ResizeObserver(() => this.measure());
+this.ro.observe(el);
+} else {
+this.tm = setTimeout(() => this.measure(), 0);
+}
+}
+measure() {
+const el = this.box, g = this.g;
+if (!el) return;
+const w = el.clientWidth;
+if (!w || w === this.boxW) return;
+this.boxW = w;
+if (g && g.staged && this.fit() !== g.n) {
+this.stage(g, g.staged);
+this.forceUpdate();
+} else if (g && this.fit() !== g.n && g.idx === 0 && !g.wait && !g.over) {
+g.line = this.takeLine(g);
+this.forceUpdate();
+}
+}
+onKey(e) {
+if (!e || e.metaKey || e.ctrlKey || e.altKey) return;
+const k = String(e.key || '').toUpperCase();
+if (k.length === 1 && 'ABCDEFG'.indexOf(k) >= 0) {
+e.preventDefault();
+if (!e.repeat) this.press(k);
+} else if (k === 'ENTER' && this.g && this.g.over && e.target && e.target.tagName === 'INPUT') {
+e.preventDefault();
+this.restart();
+}
+}
+
+ac() {
+if (!this.audio) {
+const A = window.AudioContext || window.webkitAudioContext;
+if (!A) return null;
+try { this.audio = new A(); } catch (e) { return null; }
+}
+if (this.audio.state === 'suspended') this.audio.resume();
+return this.audio;
+}
+tone(midi, hold) {
+const ctx = this.ac();
+if (!ctx) return;
+const f = 440 * Math.pow(2, (midi - 69) / 12), t = ctx.currentTime;
+const tail = hold ? Math.max(0.9, hold * 1.6) : 1.8;
+const out = ctx.createGain();
+out.gain.setValueAtTime(0.0001, t);
+out.gain.exponentialRampToValueAtTime(0.42, t + 0.008);
+out.gain.exponentialRampToValueAtTime(0.12, t + Math.min(0.35, tail * 0.4));
+out.gain.exponentialRampToValueAtTime(0.0001, t + tail);
+const lp = ctx.createBiquadFilter();
+lp.type = 'lowpass';
+lp.frequency.setValueAtTime(Math.min(9000, f * 9), t);
+lp.frequency.exponentialRampToValueAtTime(Math.max(700, f * 2.2), t + Math.min(0.8, tail * 0.6));
+[[1, 1], [2, 0.5], [3, 0.24], [4, 0.13], [5, 0.07], [6, 0.04]].forEach((h) => {
+const o = ctx.createOscillator(), g = ctx.createGain();
+o.type = 'sine';
+o.frequency.value = f * h[0] * (1 + 0.0004 * h[0] * h[0]);
+g.gain.value = h[1];
+o.connect(g);
+g.connect(lp);
+o.start(t);
+o.stop(t + tail + 0.1);
+});
+lp.connect(out);
+out.connect(ctx.destination);
+}
+
+thud() {
+const ctx = this.ac();
+if (!ctx) return;
+const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+o.type = 'triangle';
+o.frequency.setValueAtTime(110, t);
+o.frequency.exponentialRampToValueAtTime(70, t + 0.12);
+g.gain.setValueAtTime(0.25, t);
+g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+o.connect(g);
+g.connect(ctx.destination);
+o.start(t);
+o.stop(t + 0.18);
+}
+componentWillUnmount() {
+clearTimeout(this.tf);
+clearTimeout(this.tl);
+clearTimeout(this.tp);
+clearTimeout(this.tm);
+if (this.ro) this.ro.disconnect();
+if (this.audio) { try { this.audio.close(); } catch (e) {} }
+}
+renderVals() {
+const g = this.game();
+if (!this.refBox) this.refBox = (el) => this.setBox(el);
+if (!this.keyDown) this.keyDown = (e) => this.onKey(e);
+const S = 16, E4 = 124, A3 = 220, N = g.line.length || 1;
+const at = (f, back) => 'calc(144px + (100% - 160px) * ' + f.toFixed(4) + (back ? ' - ' + back + 'px' : '') + ')';
+const notes = g.line.map((n, i) => {
+const y = n.bass ? A3 + ((-2 - n.d) * S) / 2 : E4 - ((n.d - 2) * S) / 2;
+const up = n.bass ? n.d < -6 : n.d < 6;
+const color = n.res === 'ok' ? '#0B7A41' : n.res === 'bad' ? '#C4281C' : '#17171C';
+const whole = n.len === 4, open = n.len >= 2;
+return {
+x: at((i + 0.5) / N, 0),
+ledger: n.d === 0,
+ledgerTop: y - 1.15,
+ledgerLeft: whole ? -19.2 : -16,
+ledgerW: whole ? 38.4 : 32,
+stemLeft: up ? 7.98 : -9.9,
+stemTop: up ? y - 56 : y + 2.72,
+stemH: whole ? 0 : 53.28,
+headLeft: whole ? -12.8 : -10.24,
+headW: whole ? 25.6 : 20.48,
+headTop: y - 7.52,
+headRot: whole ? 'none' : 'rotate(-22deg)',
+headBg: open ? 'transparent' : color,
+headBw: whole ? '2.24px 5.76px' : open ? '3.2px 2.08px' : '0',
+color: color,
+shown: n.res ? this.letter(n.d) : '',
+box: n.res === 'bad' ? '1.5px solid #C4281C' : '1.5px solid transparent',
+boxBg: n.res === 'bad' ? '#FDECEA' : 'transparent',
+};
+});
+const bars = [];
+g.line.forEach((n, i) => { if (n.end) bars.push({ left: at((i + 1) / N, 0), plain: !n.fin, fin: n.fin }); });
+const keys = 'CDEFGAB'.split('').map((letter) => ({
+letter: letter,
+aria: 'Note ' + letter,
+bg: g.flashKey === letter ? (g.flashOk ? '#A9E5C1' : '#F9BDB6') : '#FFFFFF',
+press: (e) => {
+if (e && e.currentTarget && e.currentTarget.focus) e.currentTarget.focus();
+this.press(letter);
+},
+}));
+const cur = g.playing ? g.play - g.pos : Math.min(g.idx, g.line.length - 1);
+const mins = (g.tLast - g.t0) / 60000;
+const hot = g.streak >= 10, reveal = g.over && !!g.t.hidden;
+return {
+headSmall: g.t.small,
+headBig: g.t.hidden && !g.over ? 'Mystery tune' : g.t.title,
+headColor: reveal ? '#FFD043' : '#FFFFFF',
+soundOn: !this.muted,
+soundOff: !!this.muted,
+soundLabel: this.muted ? 'Turn note sound on' : 'Turn note sound off',
+toggleSound: () => { this.muted = !this.muted; this.forceUpdate(); },
+npm: g.done > 1 && mins > 0 ? String(Math.round((g.done - 1) / mins)) : '–',
+acc: g.done ? Math.round((100 * g.right) / g.done) + '%' : '–',
+progress: g.done + ' / ' + g.notes.length,
+barW: Math.round((100 * g.done) / g.notes.length) + '%',
+streak: String(g.streak),
+runBg: hot ? '#FFD043' : 'rgba(255, 255, 255, 0.08)',
+runEdge: hot ? '#FFD043' : 'rgba(255, 255, 255, 0.18)',
+runLabel: hot ? '#141B4D' : '#C3C9F5',
+runFg: hot ? '#141B4D' : '#FFD043',
+reveal: reveal,
+plain: !reveal,
+revealTitle: g.t.title,
+revealLine: g.right + ' of ' + g.notes.length + ' right · ' + (mins > 0 ? Math.round((g.notes.length - 1) / mins) : 0) + ' a minute · longest run ' + g.best,
+running: g.playing || (!g.over && !g.wait),
+cursorLeft: at((Math.max(0, cur) + 0.5) / N, 24),
+firstLine: g.pos === 0,
+bars: bars,
+notes: notes,
+msg: g.msg,
+over: g.over,
+canHear: g.over && !g.t.drill && !g.t.frag,
+hearLabel: g.playing ? 'Stop' : 'Hear it back',
+hear: () => this.hear(),
+restart: () => this.restart(),
+keys: keys,
+setBox: this.refBox,
+onKey: this.keyDown,
+};
+}
+}
+</script>
+</body>
+</html>

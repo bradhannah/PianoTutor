@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Practice: the tune revealed</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..900&amp;family=Inter:wght@400;500;600;700&amp;family=Noto+Music&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#141B4D;text-decoration:none}
+button{font-family:inherit}
+a,button{transition:filter .12s}a:hover,button:hover{filter:brightness(.95)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #141B4D; color: #FFFFFF; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; padding: 12px 16px 20px; gap: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 44px">
+<a href="Home.dc.html" aria-label="Back to lessons" style="width: 44px; height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 12px; padding: 0; color: #FFFFFF; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.6)"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; flex-shrink: 0"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<div style="text-align: center; min-width: 0">
+<div style="font-size: 12px; color: #C3C9F5">{{ headSmall }}</div>
+<h1 style="margin: 0; font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; font-size: 18px; font-weight: 800; line-height: 1.1; white-space: nowrap">{{ headBig }}</h1>
+</div>
+<button aria-label="{{ soundLabel }}" onClick="{{ toggleSound }}" style="width: 44px; height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 12px; padding: 0; color: #FFFFFF; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.6); cursor: pointer">
+<sc-if value="{{ soundOn }}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; flex-shrink: 0"><path d="M4 10v4h3l5 4V6l-5 4H4z"></path><path d="M16 9a4 4 0 0 1 0 6"></path><path d="M18.5 6.5a8 8 0 0 1 0 11"></path></svg></sc-if>
+<sc-if value="{{ soundOff }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; flex-shrink: 0"><path d="M4 10v4h3l5 4V6l-5 4H4z"></path><path d="M16 9.5l5 5M21 9.5l-5 5"></path></svg></sc-if>
+</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div style="box-sizing: border-box; border-radius: 12px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); padding: 7px 10px"><div style="font-size: 12px; color: #C3C9F5">Per minute</div><div style="font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; font-size: 24px; font-weight: 800; line-height: 1.1; font-variation-settings: 'opsz' 6; line-height: 1.2; color: #FFD043; font-variant-numeric: tabular-nums; white-space: nowrap">{{ npm }}</div></div>
+<div style="box-sizing: border-box; border-radius: 12px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); padding: 7px 10px"><div style="font-size: 12px; color: #C3C9F5">Right</div><div style="font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; font-size: 24px; font-weight: 800; line-height: 1.1; font-variation-settings: 'opsz' 6; line-height: 1.2; color: #FFD043; font-variant-numeric: tabular-nums; white-space: nowrap">{{ acc }}</div></div>
+<div style="box-sizing: border-box; border-radius: 12px; background: {{ runBg }}; border: 1px solid {{ runEdge }}; padding: 7px 10px; transition: background-color 160ms"><div style="font-size: 12px; color: {{ runLabel }}">In a row</div><div style="font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; font-size: 24px; font-weight: 800; line-height: 1.1; font-variation-settings: 'opsz' 6; line-height: 1.2; color: {{ runFg }}; font-variant-numeric: tabular-nums; white-space: nowrap">{{ streak }}</div></div>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; height: 14px">
+<div role="progressbar" aria-label="Notes played" style="flex: 1; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.2); overflow: hidden"><div style="width: {{ barW }}; height: 6px; border-radius: 3px; background: #FFD043; transition: width 160ms"></div></div>
+<span style="font-size: 12px; color: #C3C9F5; font-variant-numeric: tabular-nums; white-space: nowrap">{{ progress }}</span>
+</div>
+<div style="position: relative; width: 358px; height: 296px; flex-shrink: 0; box-sizing: border-box; background: #FFFFFF; border-radius: 14px; overflow: hidden">
+<sc-if value="{{ running }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: {{ cursorLeft }}; top: 28px; width: 30px; height: 259px; box-sizing: border-box; border-radius: 10px; background: #FFEFB5; border: 2px solid #FFD043; transition: left 140ms ease-out"></div>
+</sc-if>
+<svg width="358" height="296" viewBox="0 0 358 296" role="img" aria-label="Grand staff with a treble clef and a bass clef" style="position: absolute; left: 0; top: 0; display: block"><rect x="30" y="49.29" width="320" height="1.43" fill="#17171C"></rect><rect x="30" y="62.29" width="320" height="1.43" fill="#17171C"></rect><rect x="30" y="75.29" width="320" height="1.43" fill="#17171C"></rect><rect x="30" y="88.29" width="320" height="1.43" fill="#17171C"></rect><rect x="30" y="101.29" width="320" height="1.43" fill="#17171C"></rect><rect x="30" y="179.29" width="320" height="1.43" fill="#17171C"></rect><rect x="30" y="192.29" width="320" height="1.43" fill="#17171C"></rect><rect x="30" y="205.29" width="320" height="1.43" fill="#17171C"></rect><rect x="30" y="218.29" width="320" height="1.43" fill="#17171C"></rect><rect x="30" y="231.29" width="320" height="1.43" fill="#17171C"></rect><rect x="29.2" y="49.29" width="1.6" height="183.43" fill="#17171C"></rect><text transform="translate(3.04 232.72) scale(0.6 1)" style="font-family: 'Noto Music'; font-size: 183.43px; fill: #17171C">&#x1D114;</text><text x="36.44" y="102.65" style="font-family: 'Noto Music'; font-size: 53.27px; fill: #17171C">&#x1D11E;</text><text x="36.44" y="227.33" style="font-family: 'Noto Music'; font-size: 53.27px; fill: #17171C">&#x1D122;</text></svg>
+<sc-if value="{{ firstLine }}" hint-placeholder-val="{{ true }}">
+<svg width="108" height="296" role="img" aria-label="Time signature: four beats in a bar" style="position: absolute; left: 0; top: 0; display: block"><text x="93" y="75.74" style="font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; font-size: 33.97px; font-weight: 900; font-variation-settings: 'opsz' 6; fill: #17171C; text-anchor: middle">4</text><text x="93" y="101.74" style="font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; font-size: 33.97px; font-weight: 900; font-variation-settings: 'opsz' 6; fill: #17171C; text-anchor: middle">4</text><text x="93" y="205.74" style="font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; font-size: 33.97px; font-weight: 900; font-variation-settings: 'opsz' 6; fill: #17171C; text-anchor: middle">4</text><text x="93" y="231.74" style="font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; font-size: 33.97px; font-weight: 900; font-variation-settings: 'opsz' 6; fill: #17171C; text-anchor: middle">4</text></svg>
+</sc-if>
+<sc-for list="{{ bars }}" as="b" hint-placeholder-count="2">
+<div style="position: absolute; left: {{ b.left }}; top: 49.29px; width: 0; height: 0">
+<sc-if value="{{ b.plain }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: -1.3px; top: 0; width: 1.3px; height: 183.43px; background: #17171C"></div>
+</sc-if>
+<sc-if value="{{ b.fin }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: -9.88px; top: 0; width: 1.3px; height: 183.43px; background: #17171C"></div>
+<div style="position: absolute; left: -4.68px; top: 0; width: 4.68px; height: 183.43px; background: #17171C"></div>
+</sc-if>
+</div>
+</sc-for>
+<sc-for list="{{ notes }}" as="n" hint-placeholder-count="8">
+<div style="position: absolute; left: {{ n.x }}; top: 0; width: 0; height: 0">
+<sc-if value="{{ n.ledger }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: {{ n.ledgerLeft }}px; top: {{ n.ledgerTop }}px; width: {{ n.ledgerW }}px; height: 1.86px; background: #17171C"></div>
+</sc-if>
+<div style="position: absolute; left: {{ n.stemLeft }}px; top: {{ n.stemTop }}px; width: 1.56px; height: {{ n.stemH }}px; background: {{ n.color }}; transition: background-color 120ms"></div>
+<div style="position: absolute; left: {{ n.headLeft }}px; top: {{ n.headTop }}px; width: {{ n.headW }}px; height: 12.22px; box-sizing: border-box; border-radius: 50%; transform: {{ n.headRot }}; background: {{ n.headBg }}; border-style: solid; border-color: {{ n.color }}; border-width: {{ n.headBw }}; transition: background-color 120ms, border-color 120ms"></div>
+<div style="position: absolute; left: -14px; top: 257px; width: 28px; height: 24px; box-sizing: border-box; line-height: 21px; text-align: center; font-size: 16px; font-weight: 700; border-radius: 6px; border: {{ n.box }}; background: {{ n.boxBg }}; color: {{ n.color }}">{{ n.shown }}</div>
+</div>
+</sc-for>
+</div>
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px">
+<div aria-live="polite" style="text-align: center">
+<sc-if value="{{ plain }}" hint-placeholder-val="{{ true }}">
+<div style="font-size: 14px; line-height: 1.35; color: #E3E7FF">{{ msg }}</div>
+</sc-if>
+<sc-if value="{{ reveal }}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #C3C9F5">That was</div>
+<div style="font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; font-size: 26px; font-weight: 900; line-height: 1.1; color: #FFD043; padding: 2px 0 5px">{{ revealTitle }}</div>
+<div style="font-size: 13px; color: #E3E7FF">{{ revealLine }}</div>
+</sc-if>
+</div>
+<sc-if value="{{ over }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 8px">
+<sc-if value="{{ canHear }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ hear }}" style="height: 44px; box-sizing: border-box; border-radius: 12px; font-size: 14px; font-weight: 700; min-width: 112px; padding: 0 14px; background: transparent; color: #FFFFFF; border: 1.5px solid rgba(255, 255, 255, 0.65); cursor: pointer">{{ hearLabel }}</button>
+</sc-if>
+<a href="Results.dc.html" style="height: 44px; box-sizing: border-box; border-radius: 12px; font-size: 14px; font-weight: 700; padding: 0 14px; display: flex; align-items: center; background: #FFD043; color: #141B4D">See results</a>
+<button onClick="{{ restart }}" style="height: 44px; box-sizing: border-box; border-radius: 12px; font-size: 14px; font-weight: 700; padding: 0 14px; background: transparent; color: #FFFFFF; border: 1.5px solid rgba(255, 255, 255, 0.65); cursor: pointer">Go again</button>
+</div>
+</sc-if>
+</div>
+<div style="position: relative; flex-shrink: 0; height: 200px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{ keys }}" as="k" hint-placeholder-count="7">
+<button onClick="{{ k.press }}" aria-label="{{ k.aria }}" style="display: flex; align-items: flex-end; justify-content: center; padding: 0 0 12px; font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; font-size: 24px; font-weight: 800; line-height: 1.1; color: #141B4D; background: {{ k.bg }}; border: 0; border-radius: 0 0 10px 10px; cursor: pointer; transition: background-color 120ms">{{ k.letter }}</button>
+</sc-for>
+<div style="position: absolute; left: 35.7px; top: 0; width: 28px; height: 114px; background: #090C26; border-radius: 0 0 5px 5px; pointer-events: none"></div><div style="position: absolute; left: 87.4px; top: 0; width: 28px; height: 114px; background: #090C26; border-radius: 0 0 5px 5px; pointer-events: none"></div><div style="position: absolute; left: 190.9px; top: 0; width: 28px; height: 114px; background: #090C26; border-radius: 0 0 5px 5px; pointer-events: none"></div><div style="position: absolute; left: 242.6px; top: 0; width: 28px; height: 114px; background: #090C26; border-radius: 0 0 5px 5px; pointer-events: none"></div><div style="position: absolute; left: 294.3px; top: 0; width: 28px; height: 114px; background: #090C26; border-radius: 0 0 5px 5px; pointer-events: none"></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+tunes() {
+if (!this.T) {
+const P1 = '0 0 0 1 0 0 -3h -2 -3 -2 -1 0h 0h', P3 = '4 3 2 1 2 1 0h -2 -3 -2 -1 0h 0h', P4 = '-3 -3 -2 -1 0 0 1h 4 3 2 1 0h 3h 0w';
+const A = '0 0 0 1 2h 1h 0 2 1 1 0w', B = '1 1 1 1 -2h -2h 1 0 -1 -2 -3w';
+this.T = [
+{ title: 'Twinkle, Twinkle, Little Star', by: 'French melody, 1761', small: 'Lesson 4 · tune 1 of 4', hidden: false, beat: 400, src: '-3 -3 1 1 2 2 1h 0 0 -1 -1 -2 -2 -3h 1 1 0 0 -1 -1 -2h 1 1 0 0 -1 -1 -2h -3 -3 1 1 2 2 1h 0 0 -1 -1 -2 -2 -3h' },
+{ title: 'Yankee Doodle', by: 'traditional, 18th century', small: 'Lesson 4 · tune 2 of 4', hidden: true, beat: 300, src: '0 0 1 2 0 2 1 -3 0 0 1 2 0h -1h 0 0 1 2 3 2 1 0 -1 -3 -2 -1 0h 0h' },
+{ title: 'Good King Wenceslas', by: 'carol melody, 13th century', small: 'Lesson 4 · tune 3 of 4', hidden: true, beat: 380, src: [P1, P1, P3, P4].join(' ') },
+{ title: 'Au clair de la lune', by: 'French folk song, 18th century', small: 'Lesson 4 · tune 4 of 4', hidden: true, beat: 400, src: [A, A, B, A].join(' ') },
+{ title: 'Mary Had a Little Lamb', by: 'Lowell Mason, 1830s', small: 'Lesson 3 · tune 1 of 2', hidden: false, beat: 400, src: '2 1 0 1 2 2 2h 1 1 1h 2 4 4h 2 1 0 1 2 2 2 2 1 1 2 1 0w' },
+{ title: 'Warm-up drill', by: '', small: 'Lesson 4 · warm-up', hidden: false, beat: 400, drill: [3, -3, 3, -3, 2, 4, -2, -4, 1, -1, 0] },
+{ title: 'Trouble notes drill', by: '', small: 'Bars from tunes you have played', hidden: false, beat: 400, frag: true, src: '-2 -3 -2 -1 3 2 1 0 -1 -3 -2 -1 4 3 2 1 -3 -3 -2 -1 0 2 1 -3 -2 -2 -3h 0h 3h' },
+];
+}
+return this.T;
+}
+pick() {
+return 1;
+}
+letter(d) { return 'CDEFGAB'.charAt(((d % 7) + 7) % 7); }
+midi(d) { return 60 + 12 * Math.floor(d / 7) + [0, 2, 4, 5, 7, 9, 11][((d % 7) + 7) % 7]; }
+place(n) {
+if (n.d === 0) return 'middle C';
+const a = Math.abs(n.d), up = n.d > 0, who = (up ? 'treble ' : 'bass ') + this.letter(n.d);
+if (a === 1) return who + (up ? ', just below the staff' : ', just above the staff');
+if (a % 2 === 0) return who + ', line ' + (up ? a / 2 : 6 - a / 2);
+return who + ', space ' + (up ? (a - 1) / 2 : 5 - (a - 1) / 2);
+}
+build(i) {
+const t = this.tunes()[i], out = [];
+if (t.drill) {
+let prev = null;
+for (let k = 0; k < 12; k++) {
+let d;
+do { d = t.drill[Math.floor(Math.random() * t.drill.length)]; } while (d === prev);
+prev = d;
+out.push({ d: d, len: 1, bass: d < 0 || (d === 0 && Math.random() < 0.5), end: k % 4 === 3, fin: k === 11, res: '' });
+}
+return out;
+}
+let beats = 0;
+t.src.split(' ').forEach((tok) => {
+const tag = tok.charAt(tok.length - 1), len = tag === 'h' ? 2 : tag === 'w' ? 4 : 1;
+beats += len;
+out.push({ d: parseInt(tok, 10), len: len, bass: false, end: beats % 4 === 0, fin: false, res: '' });
+});
+out[out.length - 1].fin = true;
+out.forEach((n, k) => {
+if (n.d !== 0) { n.bass = n.d < 0; return; }
+let j = k - 1;
+while (j >= 0 && out[j].d === 0) j -= 1;
+if (j < 0) { j = k + 1; while (j < out.length && out[j].d === 0) j += 1; }
+n.bass = j >= 0 && j < out.length ? out[j].d < 0 : false;
+});
+return out;
+}
+takeLine(g) {
+const a = g.notes, cap = this.cap(), line = [];
+let i = g.pos;
+while (i < a.length) {
+let j = i;
+while (j < a.length - 1 && !a[j].end) j += 1;
+if (line.length && line.length + (j - i + 1) > cap) break;
+for (let k = i; k <= j; k++) line.push(a[k]);
+i = j + 1;
+}
+g.n = cap;
+return line;
+}
+game() {
+const i = this.pick();
+if (!this.g || this.g.i !== i) {
+clearTimeout(this.tp);
+const t = this.tunes()[i];
+const g = { i: i, t: t, notes: this.build(i), pos: 0, idx: 0, done: 0, right: 0, t0: 0, tLast: 0, over: false, wait: false, playing: false, play: -1, flashKey: '', flashOk: false, n: 0, keep: 0, streak: 0, best: 0, slipLine: false, msg: 'Tap the letter of the highlighted note.' + (t.hidden ? ' The name appears when you finish.' : '') };
+g.line = this.takeLine(g);
+this.g = g;
+if (!this.staged) { this.staged = true; this.stage(g, 'reveal'); }
+}
+return this.g;
+}
+endMsg(g) {
+const mins = (g.tLast - g.t0) / 60000, total = g.notes.length;
+const score = g.right + ' of ' + total + ' right' + (mins > 0 ? ', ' + Math.round((total - 1) / mins) + ' a minute.' : '.');
+return g.t.drill || g.t.frag ? 'Drill complete: ' + score : 'That was ' + g.t.title + ' (' + g.t.by + '). ' + score;
+}
+press(k) {
+const g = this.game();
+if (g.over || g.wait) return;
+g.staged = '';
+const now = Date.now(), n = g.line[g.idx], ok = this.letter(n.d) === k;
+if (g.done === 0) g.t0 = now;
+g.tLast = now;
+g.done += 1;
+if (ok) { g.right += 1; g.streak += 1; if (g.streak > g.best) g.best = g.streak; }
+else { g.streak = 0; g.slipLine = true; }
+n.res = ok ? 'ok' : 'bad';
+g.flashKey = k;
+g.flashOk = ok;
+if (ok) { g.keep -= 1; if (g.keep <= 0) g.msg = ''; }
+else { g.msg = 'That one was ' + this.place(n) + '.' + this.why(n, k); g.keep = 4; }
+if (!this.muted) {
+if (ok) this.tone(this.midi(n.d));
+else this.thud();
+}
+g.idx += 1;
+clearTimeout(this.tf);
+this.tf = setTimeout(() => { if (this.g === g) { g.flashKey = ''; this.forceUpdate(); } }, 170);
+if (g.idx >= g.line.length) {
+if (g.pos + g.line.length >= g.notes.length) {
+g.over = true;
+g.msg = this.endMsg(g);
+} else {
+if (!g.slipLine && g.line.length >= 4) { g.msg = 'Clean line.'; g.keep = 2; }
+g.slipLine = false;
+g.wait = true;
+this.tl = setTimeout(() => {
+if (this.g !== g) return;
+g.wait = false;
+g.pos += g.line.length;
+g.line = this.takeLine(g);
+g.idx = 0;
+this.forceUpdate();
+}, 400);
+}
+}
+this.forceUpdate();
+}
+why(n, k) {
+if (n.d !== 0 && k === this.letter(n.bass ? n.d - 2 : n.d + 2)) return ' On the ' + (n.bass ? 'treble' : 'bass') + ' staff that position is ' + k + '.';
+if (k === this.letter(n.d + 1) || k === this.letter(n.d - 1)) return ' You were one step off.';
+return '';
+}
+stage(g, kind) {
+const a = g.notes, now = Date.now(), miss = kind === 'miss', stop = miss ? 24 : a.length, slip = miss ? 23 : 7;
+for (let k = 0; k < stop; k++) a[k].res = k === slip ? 'bad' : 'ok';
+g.done = stop;
+g.right = stop - 1;
+g.tLast = now;
+g.t0 = now - (stop - 1) * 1364;
+g.staged = kind;
+g.pos = 0;
+for (;;) {
+g.line = this.takeLine(g);
+if (g.pos + g.line.length >= stop) break;
+g.pos += g.line.length;
+}
+g.best = miss ? 23 : 20;
+if (miss) {
+g.idx = stop - g.pos;
+g.flashKey = 'E';
+g.flashOk = false;
+g.msg = 'That one was ' + this.place(a[slip]) + '.' + this.why(a[slip], 'E');
+g.keep = 4;
+} else {
+g.idx = g.line.length;
+g.streak = 20;
+g.over = true;
+g.msg = this.endMsg(g);
+}
+}
+hear() {
+const g = this.g;
+if (!g || !g.over) return;
+g.staged = '';
+if (g.playing) { this.stopPlay(); this.forceUpdate(); return; }
+g.playing = true;
+this.step(g, 0);
+}
+step(g, k) {
+if (this.g !== g || !g.playing) return;
+if (k >= g.notes.length) { g.playing = false; g.play = -1; this.forceUpdate(); return; }
+if (k < g.pos || k >= g.pos + g.line.length) { g.pos = k; g.line = this.takeLine(g); }
+const n = g.notes[k];
+g.play = k;
+this.tone(this.midi(n.d), (n.len * g.t.beat) / 1000);
+this.forceUpdate();
+this.tp = setTimeout(() => this.step(g, k + 1), n.len * g.t.beat);
+}
+stopPlay() {
+clearTimeout(this.tp);
+if (this.g) { this.g.playing = false; this.g.play = -1; }
+}
+restart() {
+this.stopPlay();
+clearTimeout(this.tl);
+this.g = null;
+this.forceUpdate();
+}
+
+cap() { return 8; }
+
+ac() {
+if (!this.audio) {
+const A = window.AudioContext || window.webkitAudioContext;
+if (!A) return null;
+try { this.audio = new A(); } catch (e) { return null; }
+}
+if (this.audio.state === 'suspended') this.audio.resume();
+return this.audio;
+}
+tone(midi, hold) {
+const ctx = this.ac();
+if (!ctx) return;
+const f = 440 * Math.pow(2, (midi - 69) / 12), t = ctx.currentTime;
+const tail = hold ? Math.max(0.9, hold * 1.6) : 1.8;
+const out = ctx.createGain();
+out.gain.setValueAtTime(0.0001, t);
+out.gain.exponentialRampToValueAtTime(0.42, t + 0.008);
+out.gain.exponentialRampToValueAtTime(0.12, t + Math.min(0.35, tail * 0.4));
+out.gain.exponentialRampToValueAtTime(0.0001, t + tail);
+const lp = ctx.createBiquadFilter();
+lp.type = 'lowpass';
+lp.frequency.setValueAtTime(Math.min(9000, f * 9), t);
+lp.frequency.exponentialRampToValueAtTime(Math.max(700, f * 2.2), t + Math.min(0.8, tail * 0.6));
+[[1, 1], [2, 0.5], [3, 0.24], [4, 0.13], [5, 0.07], [6, 0.04]].forEach((h) => {
+const o = ctx.createOscillator(), g = ctx.createGain();
+o.type = 'sine';
+o.frequency.value = f * h[0] * (1 + 0.0004 * h[0] * h[0]);
+g.gain.value = h[1];
+o.connect(g);
+g.connect(lp);
+o.start(t);
+o.stop(t + tail + 0.1);
+});
+lp.connect(out);
+out.connect(ctx.destination);
+}
+
+thud() {
+const ctx = this.ac();
+if (!ctx) return;
+const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+o.type = 'triangle';
+o.frequency.setValueAtTime(110, t);
+o.frequency.exponentialRampToValueAtTime(70, t + 0.12);
+g.gain.setValueAtTime(0.25, t);
+g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+o.connect(g);
+g.connect(ctx.destination);
+o.start(t);
+o.stop(t + 0.18);
+}
+componentWillUnmount() {
+clearTimeout(this.tf);
+clearTimeout(this.tl);
+clearTimeout(this.tp);
+clearTimeout(this.tm);
+if (this.ro) this.ro.disconnect();
+if (this.audio) { try { this.audio.close(); } catch (e) {} }
+}
+renderVals() {
+const g = this.game();
+const S = 13, E4 = 102, A3 = 180, N = g.line.length || 1;
+const at = (f, back) => (Math.round((108 + 242 * f - back) * 100) / 100) + 'px';
+const notes = g.line.map((n, i) => {
+const y = n.bass ? A3 + ((-2 - n.d) * S) / 2 : E4 - ((n.d - 2) * S) / 2;
+const up = n.bass ? n.d < -6 : n.d < 6;
+const color = n.res === 'ok' ? '#0B7A41' : n.res === 'bad' ? '#C4281C' : '#17171C';
+const whole = n.len === 4, open = n.len >= 2;
+return {
+x: at((i + 0.5) / N, 0),
+ledger: n.d === 0,
+ledgerTop: y - 0.93,
+ledgerLeft: whole ? -15.6 : -13,
+ledgerW: whole ? 31.2 : 26,
+stemLeft: up ? 6.49 : -8.05,
+stemTop: up ? y - 45.5 : y + 2.21,
+stemH: whole ? 0 : 43.29,
+headLeft: whole ? -10.4 : -8.32,
+headW: whole ? 20.8 : 16.64,
+headTop: y - 6.11,
+headRot: whole ? 'none' : 'rotate(-22deg)',
+headBg: open ? 'transparent' : color,
+headBw: whole ? '1.82px 4.68px' : open ? '2.6px 1.69px' : '0',
+color: color,
+shown: n.res ? this.letter(n.d) : '',
+box: n.res === 'bad' ? '1.5px solid #C4281C' : '1.5px solid transparent',
+boxBg: n.res === 'bad' ? '#FDECEA' : 'transparent',
+};
+});
+const bars = [];
+g.line.forEach((n, i) => { if (n.end) bars.push({ left: at((i + 1) / N, 0), plain: !n.fin, fin: n.fin }); });
+const keys = 'CDEFGAB'.split('').map((letter) => ({
+letter: letter,
+aria: 'Note ' + letter,
+bg: g.flashKey === letter ? (g.flashOk ? '#A9E5C1' : '#F9BDB6') : '#FFFFFF',
+press: (e) => {
+if (e && e.currentTarget && e.currentTarget.focus) e.currentTarget.focus();
+this.press(letter);
+},
+}));
+const cur = g.playing ? g.play - g.pos : Math.min(g.idx, g.line.length - 1);
+const mins = (g.tLast - g.t0) / 60000;
+const hot = g.streak >= 10, reveal = g.over && !!g.t.hidden;
+return {
+headSmall: g.t.small,
+headBig: g.t.hidden && !g.over ? 'Mystery tune' : (g.t.hidden ? 'Tune complete' : g.t.title),
+headColor: reveal ? '#FFD043' : '#FFFFFF',
+soundOn: !this.muted,
+soundOff: !!this.muted,
+soundLabel: this.muted ? 'Turn note sound on' : 'Turn note sound off',
+toggleSound: () => { this.muted = !this.muted; this.forceUpdate(); },
+npm: g.done > 1 && mins > 0 ? String(Math.round((g.done - 1) / mins)) : '–',
+acc: g.done ? Math.round((100 * g.right) / g.done) + '%' : '–',
+progress: g.done + ' / ' + g.notes.length,
+barW: Math.round((100 * g.done) / g.notes.length) + '%',
+streak: String(g.streak),
+runBg: hot ? '#FFD043' : 'rgba(255, 255, 255, 0.08)',
+runEdge: hot ? '#FFD043' : 'rgba(255, 255, 255, 0.18)',
+runLabel: hot ? '#141B4D' : '#C3C9F5',
+runFg: hot ? '#141B4D' : '#FFD043',
+reveal: reveal,
+plain: !reveal,
+revealTitle: g.t.title,
+revealLine: g.right + ' of ' + g.notes.length + ' right · ' + (mins > 0 ? Math.round((g.notes.length - 1) / mins) : 0) + ' a minute · longest run ' + g.best,
+running: g.playing || (!g.over && !g.wait),
+cursorLeft: at((Math.max(0, cur) + 0.5) / N, 15),
+firstLine: g.pos === 0,
+bars: bars,
+notes: notes,
+msg: g.msg,
+over: g.over,
+canHear: g.over && !g.t.drill && !g.t.frag,
+hearLabel: g.playing ? 'Stop' : 'Hear it back',
+hear: () => this.hear(),
+restart: () => this.restart(),
+keys: keys,
+};
+}
+}
+</script>
+</body>
+</html>

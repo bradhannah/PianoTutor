@@ -1,0 +1,3 @@
+# Local tool settings (they hold paths that only exist on one machine)
+.claude/
+.DS_Store
