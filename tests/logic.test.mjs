@@ -272,6 +272,57 @@ test('a warm-up is sixteen notes in four bars with no note twice in a row', () =
   }
 });
 
+test('a practice drill keeps to the notes of the earlier lesson asked for', () => {
+  for (let L = 2; L <= 10; L++) {
+    for (let old = 1; old <= L; old++) {
+      for (let round = 0; round < 8; round++) {
+        const s = P.set(stateAt(L, round % 3 === 0 ? 600 : 1300, round % 4 === 0 ? 0 : 5));
+        if (round % 2 === 0) { const d = P.unlocked(L)[round % P.unlocked(L).length]; s.notes[d] = log([0, 0, 'A'], [0, 0, 'A'], [0, 0, 'A']); }
+        if (L === 10 && round % 2) s.fin = true;
+        const w = P.warmSession(old), open = P.unlocked(old);
+        assert.equal(w.notes.length, 16);
+        w.notes.forEach((n, i) => {
+          assert.ok(open.includes(n.d), `practising lesson ${old} from lesson ${L}: note ${n.d} is not one of that lesson's`);
+          assert.equal(n.len, 1); assert.equal(n.end, i % 4 === 3); assert.equal(n.fin, i === 15);
+          if (i) assert.notEqual(n.d, w.notes[i - 1].d, 'the same note twice in a row');
+        });
+        Array.from(P.LESSONS[old - 1].adds).forEach((d) => assert.ok(w.notes.filter((n) => n.d === d).length >= 3, `lesson ${old}'s own note ${d} comes up three times`));
+        w.focus.forEach((d) => assert.ok(open.includes(d), 'the drill leans only on notes of that lesson'));
+      }
+    }
+  }
+});
+
+test('an earlier lesson can be practised at any time, and no other', () => {
+  const at = (hash, s) => { P.set(s); window.location.hash = hash; const v = P.resolve(); return typeof v === 'string' ? v : 'page'; };
+  assert.equal(at('#/play/lesson/1', stateAt(4)), 'page');
+  assert.equal(at('#/play/lesson/3', stateAt(4)), 'page');
+  assert.equal(at('#/play/lesson/4', stateAt(4)), '#/home', 'the lesson in hand has its own drills');
+  assert.equal(at('#/play/lesson/5', stateAt(4)), '#/home', 'a lesson not reached yet');
+  assert.equal(at('#/play/lesson/0', stateAt(4)), '#/home');
+  assert.equal(at('#/play/lesson/x', stateAt(4)), '#/home');
+  assert.equal(at('#/play/lesson/1', stateAt(1)), '#/home');
+  const unseen = stateAt(4);
+  delete unseen.seen[4];
+  assert.equal(at('#/play/lesson/2', unseen), 'page', 'even before the new lesson\'s notes are met');
+  assert.equal(at('#/play/lesson/10', stateAt(10, 600, 5, { fin: true })), 'page', 'every lesson, once all ten are done');
+  assert.equal(at('#/play/lesson/10', stateAt(10)), '#/home');
+  // What it leaves behind: results of its own, and nothing counted towards the lesson in hand.
+  const kept = P.sanitize(Object.assign(stateAt(4), { last: { kind: 'lesson', id: '', L: 2, n: 16, right: 15, npm: 50, prev: 0, plays: 0, run: 9, day: today, per: [[0, 700, 4, 0]], before: [] } }));
+  assert.equal(kept.last.kind, 'lesson');
+  assert.equal(kept.last.L, 2);
+  P.set(kept);
+  window.location.hash = '#/results';
+  const page = P.resolve();
+  assert.ok(/Practice complete/.test(page.html) && page.html.includes(P.LESSONS[1].name), 'its results name the lesson practised');
+  assert.ok(page.html.includes('data-go="#/play/lesson/2" data-primary>Practise again<'), 'and offer the same drill again');
+  // A lesson that can no longer be practised (it is the one in hand again) gets the ordinary way on.
+  P.set(Object.assign(stateAt(2), { last: kept.last }));
+  assert.ok(!P.resolve().html.includes('Practise again'));
+  window.location.hash = '';
+  P.set(P.blank());
+});
+
 test('a trouble drill is eight whole bars around the trouble notes', () => {
   assert.equal((P.set(stateAt(4)), P.troubleSession()), null, 'no trouble notes, no drill');
   for (let L = 1; L <= 10; L++) {

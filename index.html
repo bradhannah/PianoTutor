@@ -670,7 +670,7 @@ const cleanEntry = (e) => {
 };
 function cleanLast(l) {
   if (!l || typeof l !== 'object' || Array.isArray(l)) return null;
-  if (['tune', 'warm', 'trouble'].indexOf(l.kind) < 0) return null;
+  if (['tune', 'warm', 'trouble', 'lesson'].indexOf(l.kind) < 0) return null;
   if (l.kind === 'tune' && ALL_IDS.indexOf(l.id) < 0) return null;
   const rows = (a, n) => (Array.isArray(a) ? a : []).filter((x) => Array.isArray(x) && ALL_NOTES.indexOf(x[0]) >= 0).slice(0, 21)
     .map((x) => { const row = [x[0]]; for (let i = 1; i < n; i++) row.push(int(x[i], 0, 60000, 0)); return row; });
@@ -985,17 +985,18 @@ function spread(bag) {
   return out;
 }
 // What a warm-up brings back: the lesson's new pair, the trouble notes, and notes not seen for five days or more.
-function warmFocus() {
-  const L = S.lesson, pool = unlocked(L), today = dayNo();
-  const pair = S.fin ? [] : LESSONS[L - 1].adds.slice();
-  const trouble = troubleNotes().map((s) => s.d).filter((d) => pair.indexOf(d) < 0);
+// Asked for an earlier lesson (a practice drill), it keeps to the notes that lesson had, and that lesson's pair leads.
+function warmFocus(old) {
+  const L = old || S.lesson, pool = unlocked(L), today = dayNo();
+  const pair = S.fin && !old ? [] : LESSONS[L - 1].adds.slice();
+  const trouble = troubleNotes().map((s) => s.d).filter((d) => pair.indexOf(d) < 0 && pool.indexOf(d) >= 0);
   const stale = pool.map(noteStat).filter((s) => pair.indexOf(s.d) < 0 && trouble.indexOf(s.d) < 0 && (s.n === 0 || today - s.last >= 5))
     .sort((a, b) => a.last - b.last).slice(0, 4).map((s) => s.d);
   return { pool: pool, pair: pair, trouble: trouble, stale: stale };
 }
 // Sixteen quarter notes in four bars: the new pair three times each, each trouble note twice, each stale note once, the rest drawn from every unlocked note.
-function warmSession() {
-  const f = warmFocus(), bag = [];
+function warmSession(old) {
+  const f = warmFocus(old), bag = [];
   f.pair.forEach((d) => bag.push(d, d, d));
   f.trouble.forEach((d) => bag.push(d, d));
   f.stale.forEach((d) => bag.push(d));
@@ -1199,12 +1200,13 @@ function viewPlay(kind, id) {
     small = `Lesson ${info.L} · tune ${info.no} of ${info.of}`;
     title = info.t.title;
     extra = `${info.count} notes · ${info.clefs}`;
-  } else if (kind === 'warm') {
-    const w = warmSession();
+  } else if (kind === 'warm' || kind === 'lesson') {
+    // A practice drill ('lesson') is a warm-up on an earlier lesson's notes; id is that lesson's number.
+    const old = kind === 'lesson' ? id : 0, w = warmSession(old);
     notes = w.notes;
     focus = w.focus;
-    small = S.fin ? 'All 21 notes · warm-up' : `Lesson ${L} · ${L <= 2 ? LESSONS[L - 1].name : 'warm-up'}`;
-    title = !S.fin && L <= 2 ? 'Note drill' : 'Warm-up drill';
+    small = old ? `Lesson ${old} · ${LESSONS[old - 1].name}` : S.fin ? 'All 21 notes · warm-up' : `Lesson ${L} · ${L <= 2 ? LESSONS[L - 1].name : 'warm-up'}`;
+    title = old ? 'Practice drill' : !S.fin && L <= 2 ? 'Note drill' : 'Warm-up drill';
     extra = focus.length ? `Leans on ${list(focus.map(who))}.` : 'Sixteen notes from everything you have unlocked.';
   } else {
     const t = troubleSession();
@@ -1443,10 +1445,10 @@ ${snd('snd-w')}
       over = true;
       const day = dayNo(), speed = rate(), rec = kind === 'tune' ? S.tunes[id] : null;
       const rows = Object.keys(per).map(Number).sort((a, b) => a - b).map((d) => [d, per[d].timed ? Math.round(per[d].sum / per[d].timed) : 0, per[d].n, per[d].miss]);
-      S.last = { kind: kind, id: kind === 'tune' ? id : '', L: info ? info.L : L, n: total, right: right, npm: speed, prev: rec ? rec.best : 0, plays: rec ? rec.n : 0, run: best, day: day, per: rows, before: before };
+      S.last = { kind: kind, id: kind === 'tune' ? id : '', L: info ? info.L : kind === 'lesson' ? id : L, n: total, right: right, npm: speed, prev: rec ? rec.best : 0, plays: rec ? rec.n : 0, run: best, day: day, per: rows, before: before };
       if (kind === 'tune') S.tunes[id] = { n: (rec ? rec.n : 0) + 1, best: Math.max(rec ? rec.best : 0, speed), last: day };
       else if (kind === 'warm') { S.warmN[L] = (S.warmN[L] || 0) + 1; S.warmDay = day; }
-      else S.drillDay = day;
+      else if (kind === 'trouble') S.drillDay = day;
       const today = S.days[day] || (S.days[day] = { n: 0, best: 0 });
       if (speed > today.best) today.best = speed;
       save();
@@ -1598,7 +1600,7 @@ function viewNew(L) {
   const step = cur ? nextStep() : null;
   const btn = cur
     ? `<button class="btn primary" data-go="${step.go}" data-primary>${first ? 'Start typing' : esc(step.label)}</button>`
-    : '<button class="btn primary" data-go="#/home" data-primary>Back to lessons</button>';
+    : `<button class="btn primary" data-go="#/play/lesson/${L}" data-primary>Practise this lesson</button>`;
   return { title: les.name, field: '', html: `<main class="page"><div class="wrap">
 <div class="top back">${backBtn('#/home', 'Back to lessons')}<div class="eyebrow cob">Lesson ${L} of 10 · new notes</div></div>
 <div class="split">
@@ -1640,7 +1642,7 @@ function tunesCard(L) {
   const ids = tunesOf(L), cur = !S.fin && L === S.lesson, nextId = cur && S.seen[L] ? nextTune(L) : null, n = ids.filter(played).length;
   return `<section class="card pad"><div class="cardhead"><h2>${cur ? 'Tunes in this lesson' : 'Tunes in lesson ' + L}</h2>${ids.length ? `<span class="sub">${pips(n, ids.length, COBALT, LOCKED)}${n} of ${ids.length} played</span>` : ''}</div>`
     + (ids.length ? `<ul class="rows">${ids.map((id) => tuneRow(id, nextId)).join('')}</ul>` : '<p class="empty">Lessons 1 and 2 are note drills. Tunes start at lesson 3, once there are enough notes to play one.</p>')
-    + (cur ? '' : `<button class="tlink cob" data-go="#/new/${L}">See this lesson's notes</button>`) + '</section>';
+    + (cur ? '' : `<div class="tlinks"><button class="tlink cob" data-go="#/new/${L}">See this lesson's notes</button><button class="tlink cob" data-go="#/play/lesson/${L}">Practise this lesson</button></div>`) + '</section>';
 }
 function staffCard() {
   const open = unlocked(S.lesson), fast = open.filter((d) => noteStat(d).state === 'ok').length, tr = troubleNotes();
@@ -1731,7 +1733,9 @@ function chartCard(per) {
 }
 function viewResults() {
   const r = S.last, step = nextStep(), pct = r.n ? Math.round((100 * r.right) / r.n) : 0;
-  const btns = `<div class="btnrow end"><button class="btn secondary" data-go="#/home">Lessons</button><button class="btn primary" data-go="${step.go}" data-primary>${step.kind === 'tune' ? 'Next tune' : esc(step.label)}</button></div>`;
+  // After practising an earlier lesson the way on is that drill again, not the next step of the lesson in hand.
+  const again = r.kind === 'lesson' && (S.fin || r.L < S.lesson);
+  const btns = `<div class="btnrow end"><button class="btn secondary" data-go="#/home">Lessons</button><button class="btn primary" data-go="${again ? '#/play/lesson/' + r.L : step.go}" data-primary>${again ? 'Practise again' : step.kind === 'tune' ? 'Next tune' : esc(step.label)}</button></div>`;
   if (r.kind === 'tune') {
     const inf = tuneInfo(r.id);
     // A run with no right answer has no speed, so a best of 0 is never quoted.
@@ -1753,10 +1757,10 @@ ${btns}
 </div></main>` };
   }
   const counts = `<div class="bigcount"><span><b>${r.right}</b>of ${r.n} right</span><span><b>${r.npm || '–'}</b>a minute</span></div>`;
-  if (r.kind === 'warm') {
-    const drill = r.L <= 2 && !S.fin;
+  if (r.kind === 'warm' || r.kind === 'lesson') {
+    const old = r.kind === 'lesson', drill = old || (r.L <= 2 && !S.fin);
     return { title: 'Results', field: '', html: `<main class="page"><div class="wrap">${WORDMARK}
-<section class="hero cobalt bleed"><div class="txt"><div class="eyebrow sunc">${drill ? 'Drill complete' : 'Warm-up complete'}</div><h1 class="disp">${drill ? esc(LESSONS[r.L - 1].name) : 'Lesson ' + r.L + ' warm-up'}</h1>${counts}</div></section>
+<section class="hero cobalt bleed"><div class="txt"><div class="eyebrow sunc">${old ? 'Practice complete' : drill ? 'Drill complete' : 'Warm-up complete'}</div><h1 class="disp">${drill ? esc(LESSONS[r.L - 1].name) : 'Lesson ' + r.L + ' warm-up'}</h1>${counts}</div></section>
 <div class="cols">
 <div class="col-main">${chartCard(r.per)}</div>
 <div class="col-side">${nextCard()}${btns}</div>
@@ -1897,6 +1901,8 @@ function resolve() {
   if (p[0] === 'home') return viewHome(p[1] === 'tunes' || p[1] === 'progress' ? p[1] : '');
   if (p[0] === 'new') { const n = int(p[1], 0, 99, 0); return n >= 1 && n <= top ? viewNew(n) : '#/home'; }
   if (p[0] === 'play') {
+    // An earlier lesson can be practised at any time: its notes were met long ago.
+    if (p[1] === 'lesson') { const n = int(p[2], 0, 99, 0); return n >= 1 && (S.fin ? n <= 10 : n < L) ? viewPlay('lesson', n) : '#/home'; }
     // A lesson's notes are met before they are played.
     if (!S.fin && !S.seen[L]) return '#/new/' + L;
     if (p[1] === 'warm') return viewPlay('warm');
