@@ -353,6 +353,9 @@ button.tlink{background:none;border:0;padding:0}
 .hero.cobalt .tlink,.band .tlink{color:#fff}
 .card .tlink{align-self:flex-start}
 .band .tlink{align-self:center;margin-bottom:-10px}
+.tlinks{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px}
+.band .tlinks{justify-content:center;margin-bottom:-10px}
+.band .tlinks .tlink{margin-bottom:0}
 .band .nextline{text-align:center}
 button.foot{width:100%;background:transparent;border-width:1px 0 0;border-radius:0;text-align:left;color:inherit}
 button.linkrow{width:100%;text-align:left;color:var(--navy)}
@@ -1653,6 +1656,10 @@ let homeSel = 0;
 function viewHome(tab) {
   const L = S.lesson, top = S.fin ? 10 : L, b = todayBits();
   const again = b.again ? `<button class="tlink" data-go="#/new/${L}">See the new notes again</button>` : '';
+  // Nobody is held at a lesson: once its new notes have been seen, the lesson card offers the way on (Options has it too, under "Stuck on a lesson?").
+  const skip = b.again && !canFinish(L) ? `<button class="tlink" data-act="unlock" data-fid="skip">${L < 10 ? 'Skip to lesson ' + (L + 1) : 'Finish anyway'}</button>` : '';
+  // The two links travel as a pair: side by side where there is room, and together on the row under the main button where there is not.
+  const links = skip ? `<div class="tlinks">${again}${skip}</div>` : again;
   const heading = '<h2 class="eyebrow mut">All lessons · each one adds a mirror pair</h2>';
   // Said where it can be acted on: in a Safari tab on an iPhone or iPad. Options explains how.
   const keep = iosTab() ? `<button class="linkrow" data-go="#/options"><span class="tx two"><b>Keep your progress</b><span>Safari can clear what this page has saved after a week away. Add Piano Tutor to your Home Screen.</span></span><span class="go">How${I.arrow}</span></button>` : '';
@@ -1664,7 +1671,7 @@ ${keep}
 <div class="cols">
 <div class="col-main">
 <section class="hero cobalt"><div class="txt"><div class="eyebrow sunc">${b.eyebrow}</div><h2 class="disp">${esc(b.name)}</h2><p>${esc(b.blurb)}</p><div class="hstats">${b.stats}</div>
-<div class="acts"><button class="btn sunny" data-go="${b.step.go}" data-primary>${esc(b.step.label)}</button>${again}</div><div class="nextline">${esc(b.step.line)}</div></div>
+<div class="acts"><button class="btn sunny" data-go="${b.step.go}" data-primary>${esc(b.step.label)}</button>${links}</div><div class="nextline">${esc(b.step.line)}</div></div>
 <div class="pv spare">${lessonStaff(L, false).svg}</div></section>
 ${heading}
 <ol class="lessons">${LESSONS.map((_, i) => tileHtml(i + 1, sel)).join('')}</ol>
@@ -1698,7 +1705,7 @@ ${weekCard()}
     const mark = '<svg class="bandmark" aria-hidden="true" width="124" height="300" viewBox="0 0 124 300"><text class="nm" x="2" y="230" font-size="172" fill="#FFFFFF" fill-opacity=".1">&#x1D11E;</text></svg>';
     body = `<header class="band">${mark}<div class="top"><h1 class="disp" style="font-size:24px">Piano Tutor</h1>${optionsBtn(true)}</div>
 <div class="eyebrow sunc">${b.eyebrow}</div><h2 class="disp" style="font-size:34px">${esc(b.name)}</h2><p>${esc(b.blurb)}</p><div class="hstats">${b.stats}</div><div class="nextline">${esc(b.step.line)}</div>
-<button class="btn sunny block" data-go="${b.step.go}" data-primary>${esc(b.step.label)}</button>${again}</header>
+<button class="btn sunny block" data-go="${b.step.go}" data-primary>${esc(b.step.label)}</button>${links}</header>
 ${keep}
 ${tr.length ? `<button class="linkrow" data-go="#/trouble">${dots(tr)}<span class="tx"><b>Trouble notes:</b> ${esc(list(tr.map((s) => who(s.d))))}</span><span class="go">${I.arrow}</span></button>` : ''}
 ${heading}
@@ -1861,7 +1868,7 @@ function viewOptions() {
   const act = (name, help, btns) => `<div class="opt">${label(name, help)}<span class="minis">${btns}</span></div>`;
   const group = (name, inner) => `<section class="group"><h2 class="eyebrow cob">${name}</h2><div class="card">${inner}</div></section>`;
   const device = act('Saved progress', 'Kept in this browser only. A backup file can be restored anywhere.', '<button class="mini" data-act="backup" data-fid="backup">Back up</button><button class="mini" data-act="restore" data-fid="restore">Restore</button>')
-    + (S.fin ? '' : act('Stuck on a lesson?', `Lesson ${S.lesson} ends when ${tunesOf(S.lesson).length ? 'its tunes are played and ' : 'its drills are done and '}every note is read in ${under()}.`, `<button class="mini" data-act="unlock" data-fid="unlock">${S.lesson < 10 ? 'Unlock lesson ' + (S.lesson + 1) : 'Finish lesson 10'}</button>`))
+    + (S.fin ? '' : act('Stuck on a lesson?', `Lesson ${S.lesson} ends when ${tunesOf(S.lesson).length ? 'its tunes are played and ' : 'its drills are done and '}every note is read in ${under()}.`, `<button class="mini" data-act="unlock" data-fid="unlock">${S.lesson < 10 ? 'Skip to lesson ' + (S.lesson + 1) : 'Finish anyway'}</button>`))
     + act('Start again', 'Removes every lesson, tune and time from this browser.', '<button class="mini warn" data-act="erase" data-fid="erase">Erase progress</button>');
   return { title: 'Practice options', field: '', html: `<main class="page"><div class="wrap slim">
 <div class="top back">${backBtn('#/home', 'Back to lessons')}<h1 class="disp" style="font-size:26px">Practice options</h1></div>
@@ -2053,8 +2060,8 @@ const ACTS = {
   // The way out for anyone held at a lesson by one stubborn note.
   unlock() {
     if (S.fin) return;
-    const L = S.lesson;
-    if (!window.confirm(L < 10 ? `Unlock lesson ${L + 1} now? Notes that are not yet instant will keep coming back in warm-ups.` : 'Mark lesson 10 as finished?')) return;
+    const L = S.lesson, left = tunesOf(L).some((id) => !played(id)) ? ' Tunes you have not played stay in the list.' : '';
+    if (!window.confirm(`${L < 10 ? 'Skip to lesson ' + (L + 1) : 'Finish lesson 10 anyway'}? Notes that are not yet instant will keep coming back in warm-ups.${left}`)) return;
     S.seen[L] = true;
     advance();
     go('#/home');
